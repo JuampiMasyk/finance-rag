@@ -1,0 +1,541 @@
+[
+  {
+    "question": "How much did the company sell in Q1 2025?",
+    "answerable": true,
+    "doc_id": "q1_2025_report",
+    "section": "Summary",
+    "expected": [
+      "4.27 million"
+    ]
+  },
+  {
+    "question": "What was the profit in the first quarter of 2025?",
+    "answerable": true,
+    "doc_id": "q1_2025_report",
+    "section": "Summary",
+    "expected": [
+      "0.28 million"
+    ]
+  },
+  {
+    "question": "How much revenue came from warehousing in Q1 2025?",
+    "answerable": true,
+    "doc_id": "q1_2025_report",
+    "section": "Revenue by segment",
+    "expected": [
+      "1.16 million"
+    ]
+  },
+  {
+    "question": "What gross margin did the company report for Q1 2025?",
+    "answerable": true,
+    "doc_id": "q1_2025_report",
+    "section": "Costs and margin",
+    "expected": [
+      "27.5 percent"
+    ]
+  },
+  {
+    "question": "How much money did the company hold at the end of Q1 2025?",
+    "answerable": true,
+    "doc_id": "q1_2025_report",
+    "section": "Cash and debt",
+    "expected": [
+      "1.69 million"
+    ]
+  },
+  {
+    "question": "How many employees were there at the close of the first quarter of 2025?",
+    "answerable": true,
+    "doc_id": "q1_2025_report",
+    "section": "Headcount",
+    "expected": [
+      "215"
+    ]
+  },
+  {
+    "question": "How much did the company sell in Q2 2025?",
+    "answerable": true,
+    "doc_id": "q2_2025_report",
+    "section": "Summary",
+    "expected": [
+      "4.38 million"
+    ]
+  },
+  {
+    "question": "What was the profit in the second quarter of 2025?",
+    "answerable": true,
+    "doc_id": "q2_2025_report",
+    "section": "Summary",
+    "expected": [
+      "0.51 million"
+    ]
+  },
+  {
+    "question": "How much revenue came from customs brokerage in Q2 2025?",
+    "answerable": true,
+    "doc_id": "q2_2025_report",
+    "section": "Revenue by segment",
+    "expected": [
+      "0.96 million"
+    ]
+  },
+  {
+    "question": "What gross margin did the company report for Q2 2025?",
+    "answerable": true,
+    "doc_id": "q2_2025_report",
+    "section": "Costs and margin",
+    "expected": [
+      "30.9 percent"
+    ]
+  },
+  {
+    "question": "How much money did the company hold at the end of Q2 2025?",
+    "answerable": true,
+    "doc_id": "q2_2025_report",
+    "section": "Cash and debt",
+    "expected": [
+      "2.11 million"
+    ]
+  },
+  {
+    "question": "How many employees were there at the close of the second quarter of 2025?",
+    "answerable": true,
+    "doc_id": "q2_2025_report",
+    "section": "Headcount",
+    "expected": [
+      "227"
+    ]
+  },
+  {
+    "question": "How much did the company sell in Q3 2025?",
+    "answerable": true,
+    "doc_id": "q3_2025_report",
+    "section": "Summary",
+    "expected": [
+      "4.76 million"
+    ]
+  },
+  {
+    "question": "What was the profit in the third quarter of 2025?",
+    "answerable": true,
+    "doc_id": "q3_2025_report",
+    "section": "Summary",
+    "expected": [
+      "0.68 million"
+    ]
+  },
+  {
+    "question": "How much revenue came from freight in Q3 2025?",
+    "answerable": true,
+    "doc_id": "q3_2025_report",
+    "section": "Revenue by segment",
+    "expected": [
+      "2.65 million"
+    ]
+  },
+  {
+    "question": "What gross margin did the company report for Q3 2025?",
+    "answerable": true,
+    "doc_id": "q3_2025_report",
+    "section": "Costs and margin",
+    "expected": [
+      "33.8 percent"
+    ]
+  },
+  {
+    "question": "How much money did the company hold at the end of Q3 2025?",
+    "answerable": true,
+    "doc_id": "q3_2025_report",
+    "section": "Cash and debt",
+    "expected": [
+      "2.10 million"
+    ]
+  },
+  {
+    "question": "How many employees were there at the close of the third quarter of 2025?",
+    "answerable": true,
+    "doc_id": "q3_2025_report",
+    "section": "Headcount",
+    "expected": [
+      "231"
+    ]
+  },
+  {
+    "question": "How much did the company sell in Q4 2025?",
+    "answerable": true,
+    "doc_id": "q4_2025_report",
+    "section": "Summary",
+    "expected": [
+      "5.05 million"
+    ]
+  },
+  {
+    "question": "What was the profit in the fourth quarter of 2025?",
+    "answerable": true,
+    "doc_id": "q4_2025_report",
+    "section": "Summary",
+    "expected": [
+      "0.37 million"
+    ]
+  },
+  {
+    "question": "How much revenue came from warehousing in Q4 2025?",
+    "answerable": true,
+    "doc_id": "q4_2025_report",
+    "section": "Revenue by segment",
+    "expected": [
+      "1.39 million"
+    ]
+  },
+  {
+    "question": "What gross margin did the company report for Q4 2025?",
+    "answerable": true,
+    "doc_id": "q4_2025_report",
+    "section": "Costs and margin",
+    "expected": [
+      "27.7 percent"
+    ]
+  },
+  {
+    "question": "How much money did the company hold at the end of Q4 2025?",
+    "answerable": true,
+    "doc_id": "q4_2025_report",
+    "section": "Cash and debt",
+    "expected": [
+      "1.96 million"
+    ]
+  },
+  {
+    "question": "How many employees were there at the close of the fourth quarter of 2025?",
+    "answerable": true,
+    "doc_id": "q4_2025_report",
+    "section": "Headcount",
+    "expected": [
+      "243"
+    ]
+  },
+  {
+    "question": "Who has to sign off the largest supplier bills?",
+    "answerable": true,
+    "doc_id": "accounts_payable_policy",
+    "section": "Approval limits",
+    "expected": [
+      "CFO"
+    ]
+  },
+  {
+    "question": "Up to what amount can an area manager approve an invoice?",
+    "answerable": true,
+    "doc_id": "accounts_payable_policy",
+    "section": "Approval limits",
+    "expected": [
+      "3,000"
+    ]
+  },
+  {
+    "question": "How long after the invoice date are vendors paid?",
+    "answerable": true,
+    "doc_id": "accounts_payable_policy",
+    "section": "Payment terms",
+    "expected": [
+      "30 days"
+    ]
+  },
+  {
+    "question": "On which days of the week are payment runs done?",
+    "answerable": true,
+    "doc_id": "accounts_payable_policy",
+    "section": "Payment terms",
+    "expected": [
+      "Tuesday and Friday"
+    ]
+  },
+  {
+    "question": "What has to match before an invoice is paid?",
+    "answerable": true,
+    "doc_id": "accounts_payable_policy",
+    "section": "Three way match",
+    "expected": [
+      "purchase order",
+      "goods receipt"
+    ]
+  },
+  {
+    "question": "When does treasury take an early payment discount?",
+    "answerable": true,
+    "doc_id": "accounts_payable_policy",
+    "section": "Early payment discounts",
+    "expected": [
+      "10 days"
+    ]
+  },
+  {
+    "question": "What documents does a new supplier need to be onboarded?",
+    "answerable": true,
+    "doc_id": "accounts_payable_policy",
+    "section": "Vendor onboarding",
+    "expected": [
+      "tax certificate"
+    ]
+  },
+  {
+    "question": "What is the daily meal allowance on a work trip?",
+    "answerable": true,
+    "doc_id": "travel_expense_policy",
+    "section": "Per diem",
+    "expected": [
+      "USD 75"
+    ]
+  },
+  {
+    "question": "Which class should a short flight be booked in?",
+    "answerable": true,
+    "doc_id": "travel_expense_policy",
+    "section": "Flights",
+    "expected": [
+      "economy class"
+    ]
+  },
+  {
+    "question": "What is the maximum reimbursed per night for a hotel?",
+    "answerable": true,
+    "doc_id": "travel_expense_policy",
+    "section": "Lodging",
+    "expected": [
+      "USD 160"
+    ]
+  },
+  {
+    "question": "From what amount is a receipt required?",
+    "answerable": true,
+    "doc_id": "travel_expense_policy",
+    "section": "Receipts",
+    "expected": [
+      "USD 30"
+    ]
+  },
+  {
+    "question": "What is the deadline to submit an expense report?",
+    "answerable": true,
+    "doc_id": "travel_expense_policy",
+    "section": "Submission deadline",
+    "expected": [
+      "45 days"
+    ]
+  },
+  {
+    "question": "How large is the minimum cash buffer?",
+    "answerable": true,
+    "doc_id": "treasury_policy",
+    "section": "Cash buffer",
+    "expected": [
+      "3 months"
+    ]
+  },
+  {
+    "question": "What share of foreign currency exposure is hedged?",
+    "answerable": true,
+    "doc_id": "treasury_policy",
+    "section": "FX hedging",
+    "expected": [
+      "60 percent"
+    ]
+  },
+  {
+    "question": "How much cash can be kept at one bank?",
+    "answerable": true,
+    "doc_id": "treasury_policy",
+    "section": "Counterparty limits",
+    "expected": [
+      "40 percent"
+    ]
+  },
+  {
+    "question": "What are the payment terms agreed with Patagonia Fuel?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Patagonia Fuel",
+    "expected": [
+      "15 days"
+    ]
+  },
+  {
+    "question": "What is the yearly spending limit with Patagonia Fuel?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Patagonia Fuel",
+    "expected": [
+      "240,000"
+    ]
+  },
+  {
+    "question": "In which month does the Patagonia Fuel contract renew?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Patagonia Fuel",
+    "expected": [
+      "March"
+    ]
+  },
+  {
+    "question": "What are the payment terms agreed with Cordillera Tyres?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Cordillera Tyres",
+    "expected": [
+      "15 days"
+    ]
+  },
+  {
+    "question": "What is the yearly spending limit with Cordillera Tyres?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Cordillera Tyres",
+    "expected": [
+      "560,000"
+    ]
+  },
+  {
+    "question": "What are the payment terms agreed with Rio Software?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Rio Software",
+    "expected": [
+      "45 days"
+    ]
+  },
+  {
+    "question": "What is the yearly spending limit with Rio Software?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Rio Software",
+    "expected": [
+      "320,000"
+    ]
+  },
+  {
+    "question": "In which month does the Rio Software contract renew?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Rio Software",
+    "expected": [
+      "July"
+    ]
+  },
+  {
+    "question": "What are the payment terms agreed with Litoral Insurance?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Litoral Insurance",
+    "expected": [
+      "45 days"
+    ]
+  },
+  {
+    "question": "What is the yearly spending limit with Litoral Insurance?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Litoral Insurance",
+    "expected": [
+      "560,000"
+    ]
+  },
+  {
+    "question": "What are the payment terms agreed with Pampa Packaging?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Pampa Packaging",
+    "expected": [
+      "60 days"
+    ]
+  },
+  {
+    "question": "What is the yearly spending limit with Pampa Packaging?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Pampa Packaging",
+    "expected": [
+      "410,000"
+    ]
+  },
+  {
+    "question": "In which month does the Pampa Packaging contract renew?",
+    "answerable": true,
+    "doc_id": "vendor_contracts",
+    "section": "Pampa Packaging",
+    "expected": [
+      "November"
+    ]
+  },
+  {
+    "question": "How much did the company sell in Q1 2023?",
+    "answerable": false,
+    "doc_id": null,
+    "section": null,
+    "expected": []
+  },
+  {
+    "question": "Who is the chief executive of the company?",
+    "answerable": false,
+    "doc_id": null,
+    "section": null,
+    "expected": []
+  },
+  {
+    "question": "What dividend per share was paid last year?",
+    "answerable": false,
+    "doc_id": null,
+    "section": null,
+    "expected": []
+  },
+  {
+    "question": "What is the policy on remote work?",
+    "answerable": false,
+    "doc_id": null,
+    "section": null,
+    "expected": []
+  },
+  {
+    "question": "How many trucks does the fleet have?",
+    "answerable": false,
+    "doc_id": null,
+    "section": null,
+    "expected": []
+  },
+  {
+    "question": "Which audit firm signed the annual accounts?",
+    "answerable": false,
+    "doc_id": null,
+    "section": null,
+    "expected": []
+  },
+  {
+    "question": "What are the payment terms agreed with Atlantic Cranes?",
+    "answerable": false,
+    "doc_id": null,
+    "section": null,
+    "expected": []
+  },
+  {
+    "question": "What is the share price of the company?",
+    "answerable": false,
+    "doc_id": null,
+    "section": null,
+    "expected": []
+  },
+  {
+    "question": "How much was spent on marketing in Q2 2025?",
+    "answerable": false,
+    "doc_id": null,
+    "section": null,
+    "expected": []
+  },
+  {
+    "question": "What is the parental leave allowance?",
+    "answerable": false,
+    "doc_id": null,
+    "section": null,
+    "expected": []
+  }
+]
