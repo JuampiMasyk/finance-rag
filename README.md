@@ -160,6 +160,10 @@ evals/             golden set and eval runner
 tests/             unit, pipeline and API tests
 ```
 
+## How this was built
+
+Built with AI assisted development (Claude Code). I defined the scope, the evaluation criteria and the quality gates, and reviewed and tested every change.
+
 ## License
 
 MIT
