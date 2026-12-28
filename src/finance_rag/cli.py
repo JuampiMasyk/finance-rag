@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from .embeddings import HashingEmbedder
@@ -45,6 +46,7 @@ def api() -> None:
 
     parser = argparse.ArgumentParser(description="Serve the HTTP API.")
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8000)
+    # Hosting platforms pass the port to listen on in the PORT variable.
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
     args = parser.parse_args()
     uvicorn.run("finance_rag.api:app", host=args.host, port=args.port)

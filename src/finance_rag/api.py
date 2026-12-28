@@ -1,4 +1,4 @@
-"""HTTP API. Run with ``finrag-api`` or ``uvicorn finance_rag.api:app``."""
+"""HTTP API and demo page. Run with ``finrag-api`` or ``uvicorn finance_rag.api:app``."""
 
 from __future__ import annotations
 
@@ -9,11 +9,26 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from .pipeline import Pipeline
 
 Mode = Literal["bm25", "vector", "hybrid"]
+
+WEB_PAGE = Path(__file__).parent / "web" / "index.html"
+
+# Shown as one click examples on the demo page. The last three are refused: wrong
+# year, a full year when the reports are quarterly, and a reason the documents do not give.
+EXAMPLES = [
+    "How much did the company sell in Q3 2025?",
+    "What share of foreign currency exposure is hedged?",
+    "Who has to approve an invoice?",
+    "Why did revenue grow in Q3 2025?",
+    "What was the revenue in Q1 2023?",
+    "What was the net income in 2025?",
+    "Why did headcount change in Q2 2025?",
+]
 
 
 class AskRequest(BaseModel):
@@ -38,6 +53,17 @@ def create_app(pipeline: Pipeline | None = None) -> FastAPI:
         yield
 
     app = FastAPI(title="finance-rag", version="0.1.0", lifespan=lifespan)
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def home() -> HTMLResponse:
+        # The page is static and has no external requests, so a strict policy costs nothing.
+        policy = "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'"
+        headers = {"Content-Security-Policy": policy, "X-Content-Type-Options": "nosniff"}
+        return HTMLResponse(WEB_PAGE.read_text(encoding="utf-8"), headers=headers)
+
+    @app.get("/examples")
+    def examples() -> list[str]:
+        return EXAMPLES
 
     @app.get("/health")
     def health() -> dict:

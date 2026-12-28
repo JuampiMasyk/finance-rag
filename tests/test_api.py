@@ -41,3 +41,21 @@ def test_search_respects_k_and_mode(client):
 )
 def test_ask_validates_input(client, payload):
     assert client.post("/ask", json=payload).status_code == 422
+
+
+def test_home_serves_the_demo_page_with_a_strict_policy(client):
+    r = client.get("/")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    assert "finance-rag" in r.text and 'id="question"' in r.text
+    assert "default-src 'self'" in r.headers["content-security-policy"]
+
+
+def test_demo_page_loads_nothing_from_other_sites(client):
+    page = client.get("/").text
+    assert "<script src" not in page and "<link" not in page and "innerHTML" not in page
+
+
+def test_examples_cover_answers_and_refusals(client):
+    examples = client.get("/examples").json()
+    grounded = [client.post("/ask", json={"question": q}).json()["grounded"] for q in examples]
+    assert any(grounded) and not all(grounded)

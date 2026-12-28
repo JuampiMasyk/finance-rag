@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>finance-rag demo</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#16181d; --muted:#5d6470; --line:#dfe3e8; --accent:#1f45c4;
+          --ok:#0f7a43; --okbg:#e5f5ec; --no:#9a5a00; --nobg:#fdf1dc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111317; --card:#1a1d23; --ink:#e9ebef; --muted:#9aa2ae; --line:#2c313a; --accent:#8aa4ff;
+            --ok:#6fd39b; --okbg:#143524; --no:#f0c070; --nobg:#3a2c10; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 56px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  form { display:flex; gap:8px; flex-wrap:wrap; }
+  input[type=text] { flex:1 1 320px; padding:12px 14px; font:inherit; color:inherit; background:var(--card);
+                     border:1px solid var(--line); border-radius:8px; }
+  select, button { font:inherit; padding:12px 14px; border-radius:8px; border:1px solid var(--line);
+                   background:var(--card); color:inherit; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; cursor:pointer; font-weight:600; }
+  @media (prefers-color-scheme: dark) { button.primary { color:#111317; } }
+  button:disabled { opacity:.6; cursor:progress; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 28px; }
+  .chips button { padding:6px 12px; font-size:.875rem; border-radius:999px; cursor:pointer; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:14px; }
+  .badge { display:inline-block; font-size:.8rem; font-weight:600; padding:2px 10px; border-radius:999px; margin-right:8px; }
+  .badge.ok { color:var(--ok); background:var(--okbg); }
+  .badge.no { color:var(--no); background:var(--nobg); }
+  .meta { color:var(--muted); font-size:.85rem; }
+  .answer { font-size:1.1rem; margin:12px 0 0; }
+  h2 { font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:26px 0 10px; }
+  .cite .src { font-weight:600; }
+  .cite p { margin:6px 0 0; color:var(--muted); }
+  ul.docs { margin:0; padding-left:18px; color:var(--muted); font-size:.92rem; }
+  footer { margin-top:34px; color:var(--muted); font-size:.88rem; }
+  a { color:var(--accent); }
+  .error { color:var(--no); }
+</style>
+</head>
+<body>
+<main>
+  <h1>finance-rag</h1>
+  <p class="lead">Ask a question about the financial documents of a fictional company. Every answer cites the
+    passage it came from, and questions the documents cannot answer are refused instead of guessed.</p>
+
+  <form id="ask">
+    <input id="question" type="text" name="question" aria-label="Question" maxlength="500" required
+           placeholder="How much did the company sell in Q3 2025?">
+    <select id="mode" aria-label="Retrieval mode">
+      <option value="hybrid">hybrid</option>
+      <option value="bm25">bm25</option>
+      <option value="vector">vector</option>
+    </select>
+    <button class="primary" id="send" type="submit">Ask</button>
+  </form>
+  <div class="chips" id="examples" aria-label="Example questions"></div>
+
+  <section id="result" aria-live="polite"></section>
+
+  <h2>Documents in the index</h2>
+  <ul class="docs" id="docs"></ul>
+
+  <footer>
+    Synthetic data, no real company. Retrieval is BM25 plus vector similarity merged with reciprocal rank
+    fusion. Source and eval suite:
+    <a href="https://github.com/JuampiMasyk/finance-rag">github.com/JuampiMasyk/finance-rag</a> ·
+    <a href="/docs">API docs</a>
+  </footer>
+</main>
+<script>
+  // All text from the server is inserted with textContent, never as HTML.
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  async function getJSON(url, options) {
+    const response = await fetch(url, options);
+    if (!response.ok) throw new Error("The server answered " + response.status);
+    return response.json();
+  }
+
+  function render(data) {
+    const box = $("result");
+    box.replaceChildren();
+    const card = el("div", "card");
+    card.append(
+      el("span", "badge " + (data.grounded ? "ok" : "no"), data.grounded ? "Grounded" : "Refused"),
+      el("span", "meta", "coverage " + data.coverage.toFixed(2) + " · " + data.mode + " · " + data.generator),
+      el("p", "answer", data.answer)
+    );
+    box.append(card);
+    if (data.citations.length) box.append(el("h2", "", "Sources"));
+    for (const c of data.citations) {
+      const cite = el("div", "card cite");
+      cite.append(el("div", "src", "[" + c.rank + "] " + c.document + " > " + c.section), el("p", "", c.text));
+      box.append(cite);
+    }
+  }
+
+  async function ask(question) {
+    const button = $("send");
+    button.disabled = true;
+    try {
+      render(await getJSON("/ask", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question, mode: $("mode").value }),
+      }));
+    } catch (error) {
+      $("result").replaceChildren(el("p", "error", "Could not get an answer. " + error.message));
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  $("ask").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const question = $("question").value.trim();
+    if (question.length >= 3) ask(question);
+  });
+
+  getJSON("/examples").then((examples) => {
+    for (const question of examples) {
+      const chip = el("button", "", question);
+      chip.type = "button";
+      chip.addEventListener("click", () => { $("question").value = question; ask(question); });
+      $("examples").append(chip);
+    }
+  }).catch(() => {});
+
+  getJSON("/documents").then((docs) => {
+    for (const d of docs) $("docs").append(el("li", "", d.title + " (" + d.chunks + " passages)"));
+  }).catch(() => {});
+</script>
+</body>
+</html>
