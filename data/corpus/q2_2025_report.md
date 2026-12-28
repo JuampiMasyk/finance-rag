@@ -3,6 +3,9 @@
 ## Summary
 Andina Logistics closed the second quarter of 2025 with total revenue of USD 4.38 million. Net income for the period was USD 0.51 million. Management considers the result in line with the annual plan.
 
+## Drivers
+Revenue grew against the previous quarter because warehouse occupancy rose after the Rosario site opened. Net income rose against the previous quarter thanks to lower overtime costs and better route planning.
+
 ## Revenue by segment
 Freight contributed USD 2.37 million of revenue in the period. Warehousing contributed USD 1.05 million. Customs brokerage contributed USD 0.96 million.
 

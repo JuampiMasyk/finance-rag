@@ -22,9 +22,22 @@ def _q(golden: list, question: str, doc: str, section: str, *expected: str) -> N
     )
 
 
+# Why revenue moved each quarter and what weighed on or helped net income. Fixed text, not random,
+# so adding it leaves every figure of the corpus unchanged.
+REVENUE_DRIVERS = {
+    1: ("two new freight contracts started in January", "two new freight contracts"),
+    2: ("warehouse occupancy rose after the Rosario site opened", "Rosario site"),
+    3: ("customs brokerage volumes increased with the harvest export season", "harvest export season"),
+    4: ("freight demand peaked ahead of the year end holidays", "year end holidays"),
+}
+INCOME_UP = "lower overtime costs and better route planning"
+INCOME_DOWN = "higher fuel prices and one off maintenance costs"
+
+
 def quarterly_reports(rng: random.Random, golden: list) -> dict[str, str]:
     docs = {}
     revenue, headcount, cash = 4.10, 212, 1.85
+    previous_net = None
     for q in range(1, 5):
         revenue = round(revenue * rng.uniform(1.02, 1.09), 2)
         shares = [rng.uniform(0.5, 0.6), rng.uniform(0.22, 0.3)]
@@ -37,10 +50,21 @@ def quarterly_reports(rng: random.Random, golden: list) -> dict[str, str]:
         debt = round(rng.uniform(0.9, 1.4), 2)
         headcount += rng.randint(3, 14)
         doc, name = f"q{q}_2025_report", f"{ORDINAL[q]} quarter of 2025"
+        reason, reason_key = REVENUE_DRIVERS[q]
+        if previous_net is None:
+            income_line = f"Net income was held back by {INCOME_DOWN}."
+        elif net >= previous_net:
+            income_line = f"Net income rose against the previous quarter thanks to {INCOME_UP}."
+        else:
+            income_line = f"Net income fell against the previous quarter due to {INCOME_DOWN}."
+        previous_net = net
         docs[doc] = f"""# {COMPANY}: quarterly report, {name}
 
 ## Summary
 {COMPANY} closed the {name} with total revenue of USD {revenue:.2f} million. Net income for the period was USD {net:.2f} million. Management considers the result in line with the annual plan.
+
+## Drivers
+Revenue grew against the previous quarter because {reason}. {income_line}
 
 ## Revenue by segment
 Freight contributed USD {seg[0]:.2f} million of revenue in the period. Warehousing contributed USD {seg[1]:.2f} million. Customs brokerage contributed USD {seg[2]:.2f} million.
@@ -78,6 +102,7 @@ Headcount at the end of the period was {headcount} people, including drivers, wa
             f"{cash:.2f} million",
         )
         _q(golden, f"How many employees were there at the close of the {name}?", doc, "Headcount", str(headcount))
+        _q(golden, f"Why did revenue grow in Q{q} 2025?", doc, "Drivers", reason_key)
     return docs
 
 
@@ -204,6 +229,12 @@ UNANSWERABLE = [
     "What is the share price of the company?",
     "How much was spent on marketing in Q2 2025?",
     "What is the parental leave allowance?",
+    # The reports are quarterly: a single quarter must not be quoted as the year.
+    "What was the net income in 2025?",
+    "How much revenue did the company make in 2025?",
+    # The policy states the rule, not a reason: a "why" must not be answered with the rule itself.
+    "Why is the daily meal allowance set at that amount?",
+    "Why did headcount change in Q2 2025?",
 ]
 
 

@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from finance_rag.generator import NOT_FOUND, ChatGenerator, ExtractiveGenerator, build_prompt
-from finance_rag.pipeline import Pipeline
+from finance_rag.pipeline import NO_REASON, WRONG_PERIOD, Pipeline, asks_for_full_year
 from finance_rag.seed import generate
 
 
@@ -115,3 +115,48 @@ def test_prompt_numbers_passages_in_rank_order(pipeline):
     hits, _ = pipeline.retrieve("What is the daily meal allowance?")
     prompt = build_prompt("q?", hits)
     assert prompt.index("[1]") < prompt.index("[2]") and prompt.endswith("Question: q?")
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ("What was the net income in 2025?", True),
+        ("What was the net income in Q3 2025?", False),
+        ("Revenue in the third quarter of 2025?", False),
+        ("Who approves an invoice?", False),
+    ],
+)
+def test_detects_questions_about_a_full_year(question, expected):
+    assert asks_for_full_year(question) is expected
+
+
+def test_a_quarter_is_not_quoted_as_the_full_year(pipeline):
+    r = pipeline.ask("What was the net income in 2025?")
+    assert not r.grounded and r.answer == WRONG_PERIOD and r.citations == []
+
+
+def test_the_same_question_with_a_quarter_is_answered(pipeline):
+    r = pipeline.ask("What was the net income in Q4 2025?")
+    assert r.grounded and "0.37 million" in r.answer
+
+
+def test_why_is_answered_with_the_reason_not_the_figure(pipeline):
+    r = pipeline.ask("Why did revenue grow in Q3 2025?")
+    assert r.grounded and "because" in r.answer and "million" not in r.answer
+    assert r.citations[0].section == "Drivers"
+
+
+def test_why_about_net_income_quotes_its_own_reason(pipeline):
+    r = pipeline.ask("Why did net income fall in Q4 2025?")
+    assert r.grounded and r.answer.startswith("Net income")
+
+
+def test_a_reason_about_something_else_is_not_an_answer(pipeline):
+    # The quarter has a reason for revenue, none for headcount.
+    r = pipeline.ask("Why did headcount change in Q2 2025?")
+    assert not r.grounded and r.answer == NO_REASON and r.citations == []
+
+
+def test_why_about_a_rule_with_no_stated_reason_is_refused(pipeline):
+    r = pipeline.ask("Why is the daily meal allowance set at that amount?")
+    assert not r.grounded and r.answer == NO_REASON

@@ -2,13 +2,24 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from .embeddings import Embedder, HashingEmbedder
 from .generator import NOT_FOUND, Generator, generator_from_env
 from .retriever import Hit, Retriever
-from .store import build_index, load_index
+from .store import build_index, index_is_current, load_index
+from .text import asks_why, reason_sentences, tokenize
+
+# Returned when the question asks for a whole year and the best passage is a single quarter.
+WRONG_PERIOD = (
+    "The documents report these figures by quarter, not for the full year. "
+    "Ask about a specific quarter, for example Q3 2025."
+)
+# Returned when the question asks for a reason and the passages only state the figure.
+NO_REASON = "The documents state the figure but do not explain the reason behind it."
+_YEAR = re.compile(r"\b(?:19|20)\d{2}\b")
 
 
 @dataclass(frozen=True)
@@ -40,8 +51,18 @@ def _citation(hit: Hit) -> Citation:
     return Citation(hit.rank, c.chunk_id, c.title, c.section, round(hit.score, 4), c.text)
 
 
+def _gives_reason(question: str, hit: Hit) -> bool:
+    c = hit.chunk
+    return bool(reason_sentences(question, c.text, f"{c.title} {c.section}"))
+
+
+def asks_for_full_year(question: str) -> bool:
+    """True for "net income in 2025", false for "net income in Q3 2025"."""
+    return bool(_YEAR.search(question)) and "quarter" not in tokenize(question)
+
+
 class Pipeline:
-    def __init__(self, retriever: Retriever, generator: Generator, min_coverage: float = 0.5):
+    def __init__(self, retriever: Retriever, generator: Generator, min_coverage: float = 0.52):
         self.retriever, self.generator, self.min_coverage = retriever, generator, min_coverage
 
     @classmethod
@@ -51,10 +72,11 @@ class Pipeline:
         db_path: Path,
         embedder: Embedder | None = None,
         generator: Generator | None = None,
-        min_coverage: float = 0.5,
+        min_coverage: float = 0.52,
     ) -> Pipeline:
         embedder = embedder or HashingEmbedder()
-        if not Path(db_path).exists():
+        if not Path(db_path).exists() or not index_is_current(corpus_dir, db_path):
+            # Missing, or the documents changed since it was built: answers would be stale.
             build_index(corpus_dir, db_path, embedder)
         chunks, vectors = load_index(db_path, embedder)
         return cls(Retriever(chunks, vectors, embedder), generator or generator_from_env(), min_coverage)
@@ -69,7 +91,14 @@ class Pipeline:
         """
         found = self.retriever.search(question, max(k, 8), mode)
         kept = [h for h in found if self.retriever.satisfies(question, h.chunk)]
-        scored = sorted(kept, key=lambda h: (-self.retriever.coverage(question, h.chunk), h.rank))[:k]
+        why = asks_why(question)
+
+        def order(h: Hit) -> tuple:
+            # For a "why", a passage that explains comes before one that only states the figure.
+            explains = _gives_reason(question, h) if why else True
+            return (not explains, -self.retriever.coverage(question, h.chunk), h.rank)
+
+        scored = sorted(kept, key=order)[:k]
         hits = [Hit(h.chunk, h.score, i) for i, h in enumerate(scored, start=1)]
         return hits, (self.retriever.coverage(question, hits[0].chunk) if hits else 0.0)
 
@@ -78,6 +107,14 @@ class Pipeline:
         if coverage < self.min_coverage:
             # Refuse before generating: cheaper, and the model never sees passages that do not apply.
             return Result(question, NOT_FOUND, False, round(coverage, 3), mode, self.generator.name, [])
+        if asks_for_full_year(question) and "quarter" in tokenize(hits[0].chunk.title):
+            # One quarter is not the year. Quoting it would be a confident wrong number.
+            return Result(question, WRONG_PERIOD, False, round(coverage, 3), mode, self.generator.name, [])
+        if asks_why(question):
+            # A passage on the right topic is not an explanation. Keep only passages that give a reason.
+            hits = [Hit(h.chunk, h.score, i) for i, h in enumerate((h for h in hits if _gives_reason(question, h)), 1)]
+            if not hits:
+                return Result(question, NO_REASON, False, round(coverage, 3), mode, self.generator.name, [])
         answer = self.generator.generate(question, hits)
         cited = [_citation(h) for h in hits if h.rank in answer.used]
         return Result(question, answer.text, answer.grounded, round(coverage, 3), mode, self.generator.name, cited)

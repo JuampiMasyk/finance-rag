@@ -118,3 +118,44 @@ def required_terms(question: str) -> set[str]:
 
 def split_sentences(text: str) -> list[str]:
     return [s.strip() for s in _SENTENCE.split(text.strip()) if s.strip()]
+
+
+_WHY = re.compile(
+    r"^\s*why\b|\bhow come\b|\bwhat (?:drove|caused|explains?|led to)\b|\breasons? (?:for|behind)\b", re.I
+)
+_CAUSE = re.compile(
+    r"\b(?:because|due to|thanks to|as a result of|driven (?:\w+ )?by|held back by|caused by|explained by)\b", re.I
+)
+
+
+def asks_why(question: str) -> bool:
+    """True when the question asks for a reason, not for a figure."""
+    return bool(_WHY.search(question))
+
+
+def states_cause(text: str) -> bool:
+    """True when the text gives a reason ("because", "due to", "driven by")."""
+    return bool(_CAUSE.search(text))
+
+
+# Words of a "why" question that say something moved, not what moved.
+_MOVEMENT = frozenset(
+    stem(w) for w in "change changed grow grew increase rise rose fall fell drop decline go went move set".split()
+)
+
+
+def reason_sentences(question: str, text: str, heading: str = "") -> list[str]:
+    """Sentences of ``text`` that give a reason for the thing the question asks about.
+
+    "Why did headcount change?" is not answered by "Revenue grew because ...": the sentence
+    must give a reason and also mention the subject. Terms already in the heading (the quarter,
+    the year) pick the passage, not the sentence, so they do not count as the subject.
+    """
+    skip = set(tokenize(heading)) | _MOVEMENT
+    subject = [alts for term, alts in query_terms(question).items() if term not in skip and not alts & skip]
+    out = []
+    for sentence in split_sentences(text):
+        present = set(tokenize(sentence))
+        if states_cause(sentence) and (not subject or any(alts & present for alts in subject)):
+            out.append(sentence)
+    return out

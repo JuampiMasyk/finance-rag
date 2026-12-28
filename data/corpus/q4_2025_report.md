@@ -3,6 +3,9 @@
 ## Summary
 Andina Logistics closed the fourth quarter of 2025 with total revenue of USD 5.05 million. Net income for the period was USD 0.37 million. Management considers the result in line with the annual plan.
 
+## Drivers
+Revenue grew against the previous quarter because freight demand peaked ahead of the year end holidays. Net income fell against the previous quarter due to higher fuel prices and one off maintenance costs.
+
 ## Revenue by segment
 Freight contributed USD 2.81 million of revenue in the period. Warehousing contributed USD 1.39 million. Customs brokerage contributed USD 0.85 million.
 

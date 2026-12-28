@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import sqlite3
 from pathlib import Path
 
@@ -36,10 +37,39 @@ def read_corpus(corpus_dir: Path) -> dict[str, str]:
     return {f.stem: f.read_text(encoding="utf-8") for f in files}
 
 
+def corpus_fingerprint(corpus: dict[str, str]) -> str:
+    """Hash of every document name and text. Changes when a document is added, removed or edited."""
+    digest = hashlib.sha256()
+    for doc_id in sorted(corpus):
+        digest.update(doc_id.encode("utf-8") + b"\0" + corpus[doc_id].encode("utf-8") + b"\0")
+    return digest.hexdigest()
+
+
+def index_is_current(corpus_dir: Path, db_path: Path) -> bool:
+    """False when the documents changed after the index was built, so answers would be stale.
+
+    If the documents are not available (an index shipped on its own) there is nothing to
+    compare against, and the index is used as it is.
+    """
+    try:
+        corpus = read_corpus(corpus_dir)
+    except FileNotFoundError:
+        return True
+    con = sqlite3.connect(f"file:{Path(db_path).as_posix()}?mode=ro", uri=True)
+    try:
+        row = con.execute("SELECT value FROM meta WHERE key = 'corpus'").fetchone()
+    except sqlite3.Error:
+        return False
+    finally:
+        con.close()
+    return row is not None and row[0] == corpus_fingerprint(corpus)
+
+
 def build_index(corpus_dir: Path, db_path: Path, embedder: Embedder, max_words: int = 90) -> int:
     """Chunk every document, embed the chunks and write them to ``db_path``. Returns the chunk count."""
     chunks: list[Chunk] = []
-    for doc_id, markdown in read_corpus(corpus_dir).items():
+    corpus = read_corpus(corpus_dir)
+    for doc_id, markdown in corpus.items():
         chunks.extend(chunk_document(doc_id, markdown, max_words=max_words))
     vectors = embedder.embed([c.search_text for c in chunks])
 
@@ -50,7 +80,7 @@ def build_index(corpus_dir: Path, db_path: Path, embedder: Embedder, max_words: 
         con.executescript(SCHEMA)
         con.executemany(
             "INSERT INTO meta VALUES (?, ?)",
-            [("embedder", embedder.name), ("dim", str(embedder.dim))],
+            [("embedder", embedder.name), ("dim", str(embedder.dim)), ("corpus", corpus_fingerprint(corpus))],
         )
         con.executemany(
             "INSERT INTO chunks VALUES (?, ?, ?, ?, ?, ?, ?)",

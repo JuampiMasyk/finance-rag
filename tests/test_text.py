@@ -49,3 +49,18 @@ def test_split_sentences_does_not_break_decimals():
         "Revenue was USD 4.76 million.",
         "Margin was 33.8 percent.",
     ]
+
+
+def test_recognises_questions_that_ask_for_a_reason():
+    from finance_rag.text import asks_why
+
+    assert asks_why("Why did revenue grow?") and asks_why("What drove the result in Q3?")
+    assert not asks_why("How much did the company sell?")
+
+
+def test_reason_sentences_must_mention_the_subject():
+    from finance_rag.text import reason_sentences
+
+    text = "Revenue grew because two contracts started. Headcount was 231 people."
+    assert reason_sentences("Why did revenue grow?", text) == ["Revenue grew because two contracts started."]
+    assert reason_sentences("Why did headcount change?", text) == []

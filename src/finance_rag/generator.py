@@ -10,7 +10,7 @@ from typing import Protocol
 import httpx
 
 from .retriever import Hit
-from .text import query_terms, split_sentences, tokenize
+from .text import asks_why, query_terms, reason_sentences, split_sentences, tokenize
 
 NOT_FOUND = "I could not find that in the indexed documents."
 
@@ -44,10 +44,15 @@ class ExtractiveGenerator:
             return Answer(NOT_FOUND, [], False)
         top = hits[0]
         # Terms already in the heading pick the passage, not the sentence, so they are left out here.
-        heading = set(tokenize(f"{top.chunk.title} {top.chunk.section}"))
+        heading_text = f"{top.chunk.title} {top.chunk.section}"
+        heading = set(tokenize(heading_text))
         terms = {t: alt for t, alt in query_terms(question).items() if not alt & heading}
+        sentences = split_sentences(top.chunk.text)
+        if asks_why(question):
+            # A figure does not answer "why": quote only sentences that give a reason.
+            sentences = reason_sentences(question, top.chunk.text, heading_text) or sentences
         scored = []
-        for position, sentence in enumerate(split_sentences(top.chunk.text)):
+        for position, sentence in enumerate(sentences):
             present = set(tokenize(sentence))
             overlap = sum(1 for alternatives in terms.values() if alternatives & present)
             has_figure = 0.5 if re.search(r"\d", sentence) else 0.0
