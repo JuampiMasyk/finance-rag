@@ -14,4 +14,5 @@ RUN useradd --create-home app && chown -R app /app
 USER app
 
 EXPOSE 8000
-CMD ["finrag-api", "--host", "0.0.0.0", "--port", "8000"]
+# The port comes from the PORT variable when the platform sets one, 8000 otherwise.
+CMD ["finrag-api", "--host", "0.0.0.0"]
