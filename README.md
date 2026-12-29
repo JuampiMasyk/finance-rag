@@ -6,6 +6,8 @@ It runs fully offline with no API key, so the whole thing, evals included, runs 
 
 ## Demo
 
+**Live demo: https://finance-rag-ft0n.onrender.com** (free hosting: if nobody used it in the last 15 minutes, the first visit takes about a minute to wake it up).
+
 `finrag-api` also serves a small web page at `/` where you can ask questions and see the cited passages, with one click examples that include three questions it refuses and one "why" question.
 
 ![Demo page answering an invoice approval question with its source](docs/demo.png)
